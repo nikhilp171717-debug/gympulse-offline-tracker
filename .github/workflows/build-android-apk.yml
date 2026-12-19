@@ -1,0 +1,83 @@
+name: Build GymPulse Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Add Android platform & sync www assets
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply GymPulse app icon & Android permissions
+        run: |
+          python3 - <<'EOF'
+          import os, shutil, re
+          # Copy generated icons into Android mipmap folders (clean PNG fallback across densities)
+          icon_src = "www/icons/icon-512.png"
+          res_dir = "android/app/src/main/res"
+          for d in ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
+              target = os.path.join(res_dir, d)
+              if os.path.isdir(target):
+                  shutil.copyfile(icon_src, os.path.join(target, "ic_launcher.png"))
+                  shutil.copyfile(icon_src, os.path.join(target, "ic_launcher_round.png"))
+                  shutil.copyfile("www/icons/icon-maskable-512.png", os.path.join(target, "ic_launcher_foreground.png"))
+
+          # Add Vibration, Notifications, and BLE permissions cleanly if missing
+          manifest = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest, "r", encoding="utf-8") as f:
+              txt = f.read()
+          perms = [
+              '<uses-permission android:name="android.permission.VIBRATE" />',
+              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
+          ]
+          missing = [p for p in perms if p.split('"')[1] not in txt]
+          if missing:
+              insert = "\n    ".join(missing) + "\n    <application"
+              txt = re.sub(r"<application", insert, txt, count=1)
+              with open(manifest, "w", encoding="utf-8") as f:
+                  f.write(txt)
+          print("Patched icons and permissions:", len(missing), "added")
+          EOF
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GymPulse-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
