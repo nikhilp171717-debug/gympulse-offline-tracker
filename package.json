@@ -1,0 +1,19 @@
+{
+  "name": "gympulse-offline-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GymPulse — Offline-first workout, PR, mobility, cardio & Bluetooth watch tracker (PWA + Capacitor Android)",
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open:android": "npx cap open android",
+    "build:apk:debug": "npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "name": "GymPulse — Offline Workout & Cardio Tracker",
+  "short_name": "GymPulse",
+  "description": "Offline-first gym workout, PR tracker, mobility checklist, cardio & Bluetooth watch app.",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "categories": ["health", "fitness", "sports", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Workout",
+      "short_name": "Today",
+      "description": "Open today's lifting sheet & timers",
+      "url": "./index.html#today",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Log Cardio & Watch",
+      "short_name": "Cardio",
+      "description": "Log runs, walks, steps, or connect a Bluetooth watch",
+      "url": "./index.html#cardio",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "PR Wall & Export",
+      "short_name": "History",
+      "description": "View PR targets, XP level & export Excel workbook",
+      "url": "./index.html#history",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
